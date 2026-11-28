@@ -62,7 +62,8 @@ public class PurseController {
                                                 @PathVariable @NotNull @Min(1) Long purseId){
         return ResponseEntity.ok(
                     PurseMapper.mapToPurseDto(
-                            purseServices.updatePurse(PurseMapper.mapToPurse(purse))
+                            purseServices.updatePurse(purse.getId(), purse.getTitle(),
+                                    purse.getDescription(), purse.getCurrency().getId())
                     ));
     }
 
