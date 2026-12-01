@@ -1,6 +1,5 @@
 package com.coinpurse.web.controller;
 
-import com.coinpurse.web.domain.exceptions.ResourceNotFoundException;
 import com.coinpurse.web.dto.event.EventDto;
 import com.coinpurse.web.dto.purse.PurseDto;
 import com.coinpurse.web.mapper.EventMapper;
@@ -17,10 +16,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.util.UriComponentsBuilder;
 
+import java.net.URI;
 import java.util.List;
-
-import static com.coinpurse.web.constants.ErrorMessages.EVENT_NOT_FOUND;
 
 @RestController
 @RequestMapping(value = "/api/events")
@@ -35,13 +34,17 @@ public class EventController {
 
     @PostMapping(produces = "application/json", consumes = "application/json")
     @ResponseStatus(HttpStatus.CREATED)
-    public EventDto createEvent(@RequestBody @Validated(OnCreate.class) EventDto eventDto) {
+    public ResponseEntity<EventDto> createEvent(@RequestBody @Validated(OnCreate.class) EventDto eventDto,
+                                UriComponentsBuilder uri) {
         PurseDto purseDto = PurseDto.builder().id(eventDto.getPurseId()).build();
         Purse purse = PurseMapper.mapToPurse(purseDto);
         Event event = EventMapper.mapToEvent(eventDto);
 
-        Event response = eventServices.createEvent(purse, event);
-        return EventMapper.mapToEventDto(response);
+        Event created = eventServices.createEvent(purse, event);
+        URI resourceLocation = uri.path("/api/events/{id}").build(created.getId());
+        EventDto createdEventDto = EventMapper.mapToEventDto(created);
+
+        return ResponseEntity.created(resourceLocation).body(createdEventDto);
     }
 
     @GetMapping(produces = "application/json")
@@ -59,14 +62,15 @@ public class EventController {
     }
 
     @PutMapping(value = "/{purseId}/edit", produces = "application/json", consumes = "application/json")
-    public ResponseEntity<Event> updateEvent(@RequestBody @Validated(OnUpdate.class) EventDto event,
+    public ResponseEntity<EventDto> updateEvent(@RequestBody @Validated(OnUpdate.class) EventDto event,
                                              @PathVariable @NotNull @Min(1) Long purseId){
         Event savedEvent = eventServices.updateEvent(
                 event.getId(), event.getComment(), event.getDate(), event.getType(),
                 event.getDelta(), event.getCurrency().getId()
         );
+        EventDto dto = EventMapper.mapToEventDto(savedEvent);
 
-        return ResponseEntity.ok(savedEvent);
+        return ResponseEntity.ok(dto);
     }
 
     // Return NO_CONTENT if deleted, NOT FOUND if not found

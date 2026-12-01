@@ -35,5 +35,6 @@ public class PurseDto {
     @NotNull(groups = OnCreate.class)
     private CurrencyDto currency;
     private User createdBy;
+    @Null(groups = {OnCreate.class, OnUpdate.class})
     private List<EventDto> events;
 }

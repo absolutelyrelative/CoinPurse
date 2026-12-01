@@ -10,7 +10,7 @@ public interface PurseServices {
 
     Purse findPurseById(long purseId);
 
-    Purse updatePurse(Purse purse);
+    Purse updatePurse(Long purseId, String title, String description, Long currencyId);
 
     void delete(long purseId);
     List<Purse> searchPurse(String query);
