@@ -20,7 +20,6 @@ public class PurseServicesImpl implements PurseServices {
     private final CurrencyRepository currencyRepository;
     private final PurseRepository purseRepository;
 
-    @Autowired
     public PurseServicesImpl(PurseRepository purseRepository, CurrencyRepository currencyRepository) {
         this.purseRepository = purseRepository;
         this.currencyRepository = currencyRepository;

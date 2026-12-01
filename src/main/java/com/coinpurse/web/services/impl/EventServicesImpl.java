@@ -27,7 +27,6 @@ public class EventServicesImpl implements EventServices {
     private final CurrencyRepository currencyRepository;
     private final EventRepository eventRepository;
 
-    @Autowired
     public EventServicesImpl(EventRepository eventRepository,
                              CurrencyRepository currencyRepository) {
         this.eventRepository = eventRepository;
