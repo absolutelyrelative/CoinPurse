@@ -59,14 +59,15 @@ public class EventController {
     }
 
     @PutMapping(value = "/{purseId}/edit", produces = "application/json", consumes = "application/json")
-    public ResponseEntity<Event> updateEvent(@RequestBody @Validated(OnUpdate.class) EventDto event,
+    public ResponseEntity<EventDto> updateEvent(@RequestBody @Validated(OnUpdate.class) EventDto event,
                                              @PathVariable @NotNull @Min(1) Long purseId){
         Event savedEvent = eventServices.updateEvent(
                 event.getId(), event.getComment(), event.getDate(), event.getType(),
                 event.getDelta(), event.getCurrency().getId()
         );
+        EventDto dto = EventMapper.mapToEventDto(savedEvent);
 
-        return ResponseEntity.ok(savedEvent);
+        return ResponseEntity.ok(dto);
     }
 
     // Return NO_CONTENT if deleted, NOT FOUND if not found
