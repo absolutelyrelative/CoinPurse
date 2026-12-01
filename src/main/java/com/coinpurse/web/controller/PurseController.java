@@ -15,7 +15,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.util.UriComponentsBuilder;
 
+import java.net.URI;
 import java.util.List;
 
 import static com.coinpurse.web.constants.ErrorMessages.PURSE_NOT_FOUND;
@@ -33,11 +35,15 @@ public class PurseController {
     // Return CREATED on creation, server error on generic exception
     @PostMapping(produces = "application/json", consumes = "application/json")
     @ResponseStatus(HttpStatus.CREATED)
-    public PurseDto createPurse(@RequestBody @Validated(OnCreate.class) PurseDto purseDto) {
+    public ResponseEntity<PurseDto> createPurse(@RequestBody @Validated(OnCreate.class) PurseDto purseDto,
+                                                UriComponentsBuilder uri) {
         Purse purse = PurseMapper.mapToPurse(purseDto);
 
-        Purse response = purseServices.savePurse(purse);
-        return PurseMapper.mapToPurseDto(response);
+        Purse savedPurse = purseServices.savePurse(purse);
+        PurseDto savedPurseDto = PurseMapper.mapToPurseDto(savedPurse);
+        URI resourceLocation = uri.path("/api/purses/{id}").build(savedPurse.getId());
+
+        return ResponseEntity.created(resourceLocation).body(savedPurseDto);
     }
 
     // Returns ok with list, or empty list
@@ -68,7 +74,7 @@ public class PurseController {
     }
 
     // Return NO_CONTENT 204 if deleted, NOT FOUND if not found (exception)
-    @DeleteMapping(value = "/{purseId}", produces = "application/json")
+    @DeleteMapping(value = "/{purseId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deletePurse(@PathVariable("purseId") @NotNull @Min(1) Long purseId) {
         purseServices.delete(purseId);
