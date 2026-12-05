@@ -61,9 +61,8 @@ public class EventController {
         return ResponseEntity.ok(dto);
     }
 
-    @PutMapping(value = "/{purseId}/edit", produces = "application/json", consumes = "application/json")
-    public ResponseEntity<EventDto> updateEvent(@RequestBody @Validated(OnUpdate.class) EventDto event,
-                                             @PathVariable @NotNull @Min(1) Long purseId){
+    @PutMapping( produces = "application/json", consumes = "application/json")
+    public ResponseEntity<EventDto> updateEvent(@RequestBody @Validated(OnUpdate.class) EventDto event){
         Event savedEvent = eventServices.updateEvent(
                 event.getId(), event.getComment(), event.getDate(), event.getType(),
                 event.getDelta(), event.getCurrency().getId()

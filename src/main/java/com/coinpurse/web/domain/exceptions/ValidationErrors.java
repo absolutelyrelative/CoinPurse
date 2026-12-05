@@ -13,7 +13,7 @@ public class ValidationErrors {
     }
 
     public ValidationErrors check(boolean condition, String field, String message){
-        if(!condition){
+        if(condition){
             add(field, message);
         }
         return this;
