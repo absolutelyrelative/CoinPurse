@@ -63,9 +63,8 @@ public class PurseController {
 
 
     // Returns ok with dto, otherwise not found (ResourceNotFoundException)
-    @PutMapping(value = "/{purseId}", produces = "application/json")
-    public ResponseEntity<PurseDto> updatePurse(@RequestBody @Validated(OnUpdate.class) PurseDto purse,
-                                                @PathVariable @NotNull @Min(1) Long purseId){
+    @PutMapping(produces = "application/json")
+    public ResponseEntity<PurseDto> updatePurse(@RequestBody @Validated(OnUpdate.class) PurseDto purse){
         return ResponseEntity.ok(
                     PurseMapper.mapToPurseDto(
                             purseServices.updatePurse(purse.getId(), purse.getTitle(),
