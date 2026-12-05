@@ -1,7 +1,9 @@
 package com.coinpurse.web.services;
 
 import com.coinpurse.web.domain.exceptions.ResourceNotFoundException;
+import com.coinpurse.web.model.Currency;
 import com.coinpurse.web.model.Purse;
+import com.coinpurse.web.repository.CurrencyRepository;
 import com.coinpurse.web.repository.PurseRepository;
 import com.coinpurse.web.repository.UserRepository;
 import com.coinpurse.web.services.impl.PurseServicesImpl;
@@ -13,13 +15,13 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import static org.assertj.core.api.Assertions.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class PurseServicesImplTest {
@@ -27,7 +29,7 @@ public class PurseServicesImplTest {
     private PurseRepository purseRepository;
 
     @Mock
-    private UserRepository userRepository;
+    private CurrencyRepository currencyRepository;
 
     @InjectMocks
     private PurseServicesImpl purseServices;
@@ -81,6 +83,90 @@ public class PurseServicesImplTest {
 
         assertThatThrownBy(() -> purseServices.delete(1L))
                 .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    void findAllPurses_FindsPurses(){
+        when(purseRepository.findAll()).thenReturn(new ArrayList<Purse>());
+
+        assertThat(purseServices.findAllPurses()).isInstanceOf(List.class);
+        assertNotNull(purseServices.findAllPurses());
+    }
+
+    @Test
+    void searchPurse_WhenPursePresent_FindsPurse(){
+        List<Purse> purseList = new ArrayList<>();
+        Purse purseToFind = new Purse();
+        purseToFind.setId(1L);
+        purseToFind.setTitle("title_toFind");
+        purseList.add(purseToFind);
+
+        when(purseRepository.searchPurse("title")).thenReturn(purseList);
+
+        assertThat(purseServices.searchPurse("title"))
+                .hasSize(1)
+                .containsExactly(purseToFind);
+
+        verify(purseRepository, atLeastOnce()).searchPurse("title");
+    }
+
+    @Test
+    void updatePurse_WhenPurseNotPresent_ThrowsException(){
+        when(purseRepository.findById(any())).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> purseServices.updatePurse(1L, "", "", 1L))
+                .isInstanceOf(ResourceNotFoundException.class);
+        verify(purseRepository, atLeastOnce()).findById(any());
+    }
+
+    @Test
+    void updatePurse_WhenPursePresent_UpdatesPurse(){
+        Currency currencyToReturn = new Currency();
+        currencyToReturn.setId(1L);
+
+        Purse purseToReturn = new Purse();
+        purseToReturn.setId(1L);
+        purseToReturn.setTitle("Old_Title");
+        purseToReturn.setDescription("Old_Description");
+        purseToReturn.setCurrency(currencyToReturn);
+
+        // Expected currency
+        Currency expectedCurrency = new Currency();
+        expectedCurrency.setId(2L);
+        when(currencyRepository.findById(2L)).thenReturn(Optional.of(expectedCurrency));
+        when(purseRepository.findById(1L)).thenReturn(Optional.of(purseToReturn));
+
+        Purse updatedPurse = purseServices.updatePurse(1L, "New_Title", "New_Description", 2L);
+
+        // Expected purse
+        Purse expectedPurse = purseToReturn;
+        expectedPurse.setTitle("New_Title");
+        expectedPurse.setDescription("New_Description");
+        expectedPurse.setCurrency(expectedCurrency);
+
+        assertEquals(updatedPurse, expectedPurse);
+    }
+
+    @Test
+    void updatePurse_WhenPursePresentButCurrencyDoesNotExists_ThrowException(){
+        Currency currencyToReturn = new Currency();
+        currencyToReturn.setId(1L);
+
+        Purse purseToReturn = new Purse();
+        purseToReturn.setId(1L);
+        purseToReturn.setTitle("Old_Title");
+        purseToReturn.setDescription("Old_Description");
+        purseToReturn.setCurrency(currencyToReturn);
+
+        // Expected currency
+        Currency expectedCurrency = new Currency();
+        expectedCurrency.setId(2L);
+        when(currencyRepository.findById(2L)).thenReturn(Optional.empty());
+        when(purseRepository.findById(1L)).thenReturn(Optional.of(purseToReturn));
+
+        assertThatThrownBy(() -> purseServices.updatePurse(1L, "New_Title", "New_Description", 2L))
+                .isInstanceOf(ResourceNotFoundException.class);
+
     }
 
 }
