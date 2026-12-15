@@ -123,6 +123,9 @@ public class PurseServicesImplTest {
     void updatePurse_WhenPursePresent_UpdatesPurse(){
         Currency currencyToReturn = new Currency();
         currencyToReturn.setId(1L);
+        // Expected currency
+        Currency expectedCurrency = new Currency();
+        expectedCurrency.setId(2L);
 
         Purse purseToReturn = new Purse();
         purseToReturn.setId(1L);
@@ -130,21 +133,16 @@ public class PurseServicesImplTest {
         purseToReturn.setDescription("Old_Description");
         purseToReturn.setCurrency(currencyToReturn);
 
-        // Expected currency
-        Currency expectedCurrency = new Currency();
-        expectedCurrency.setId(2L);
         when(currencyRepository.findById(2L)).thenReturn(Optional.of(expectedCurrency));
         when(purseRepository.findById(1L)).thenReturn(Optional.of(purseToReturn));
 
         Purse updatedPurse = purseServices.updatePurse(1L, "New_Title", "New_Description", 2L);
 
         // Expected purse
-        Purse expectedPurse = purseToReturn;
-        expectedPurse.setTitle("New_Title");
-        expectedPurse.setDescription("New_Description");
-        expectedPurse.setCurrency(expectedCurrency);
-
-        assertEquals(updatedPurse, expectedPurse);
+        assertThat(updatedPurse.getId()).isEqualTo(1L);
+        assertThat(updatedPurse.getTitle()).isEqualTo("New_Title");
+        assertThat(updatedPurse.getDescription()).isEqualTo("New_Description");
+        assertThat(updatedPurse.getCurrency()).isSameAs(expectedCurrency);
     }
 
     @Test

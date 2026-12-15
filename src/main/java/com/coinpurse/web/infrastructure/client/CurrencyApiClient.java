@@ -42,7 +42,7 @@ public class CurrencyApiClient {
      * @param localDate
      * @return a promise to a Map of String, String containing currencies
      */
-    public Mono<Map<String, String>> fetchCurrenciesByDate(LocalDate localDate) {
+    public Mono<Map<String, String>> fetchCurrenciesByDate(LocalDate localDate) throws WebClientResponseException{
         String formattedDate = localDate.format(DateTimeFormatter.ISO_LOCAL_DATE);
 
         return webClient.get()
@@ -53,22 +53,15 @@ public class CurrencyApiClient {
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve()
                 // Use ParameterizedTypeReference for de-serialisation. Type erasure makes this a necessity
-                .bodyToMono(new ParameterizedTypeReference<Map<String, String>>() {})
-                .onErrorResume(WebClientResponseException.class, ex -> {
-                    log.error("HTTP Error fetching currencies for date {}: {} - {}", formattedDate, ex.getStatusCode(), ex.getResponseBodyAsString());
-                    return Mono.just(Collections.emptyMap());
-                })
-                .onErrorResume(ex -> {
-                    log.error("Unexpected error fetching currencies for date {}: {}", formattedDate, ex.getMessage(), ex);
-                    return Mono.just(Collections.emptyMap());
-                });
+                .bodyToMono(new ParameterizedTypeReference<Map<String, String>>() {});
+
     }
 
     /**
      * Refresh currency conversion
      * @return a promise to a DTO containing Exchange Ratio DTO
      */
-    public Mono<ExchangeRatioDTO> refreshCurrencyExchangeRates() {
+    public Mono<ExchangeRatioDTO> refreshCurrencyExchangeRates() throws WebClientResponseException{
 
         return webClient.get()
                 .uri(
@@ -78,15 +71,6 @@ public class CurrencyApiClient {
                 )
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve()
-                .bodyToMono(ExchangeRatioDTO.class)
-                .log()
-                .onErrorResume(WebClientResponseException.class, ex -> {
-                    log.error("HTTP Error fetching currencies values for date {}: {}", ex.getStatusCode(), ex.getResponseBodyAsString());
-                    return Mono.just(new ExchangeRatioDTO());
-                })
-                .onErrorResume(ex -> {
-                    log.error("Unexpected error fetching currencies values for date: {}", ex.getMessage(), ex);
-                    return Mono.just(new ExchangeRatioDTO());
-                });
+                .bodyToMono(ExchangeRatioDTO.class);
     }
 }

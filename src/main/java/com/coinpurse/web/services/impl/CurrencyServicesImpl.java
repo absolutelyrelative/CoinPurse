@@ -62,20 +62,19 @@ public class CurrencyServicesImpl implements CurrencyServices {
             }
         }
 
-        // Refresh values for existing curencyList
-        refreshExchangeRates(currencyList).subscribe(currencyRepository::saveAll);
-        // Refresh values for missing curencyList
-        refreshExchangeRates(missingCurrencies).subscribe(currencyRepository::saveAll);
+        if(!missingCurrencies.isEmpty())
+            currencyRepository.saveAll(missingCurrencies);
     }
 
-    // refresh all exchange rates
-    public Mono<List<Currency>> refreshExchangeRates(List<Currency> currencies) {
-        Mono<ExchangeRatioDTO> exchangeRatioResponse = currencyApiClient.refreshCurrencyExchangeRates();
+    // refresh exchange rates for all currencies
+    public Mono<List<Currency>> refreshExchangeRates() {
+        Mono<ExchangeRatioDTO> exchangeRatioDTOMono = currencyApiClient.refreshCurrencyExchangeRates();
+        List<Currency> currencyList = getCurrencies();
 
-        return exchangeRatioResponse.map(
+        return exchangeRatioDTOMono.map(
                 dto -> {
                     // with the fetched Mono, update currencies
-                    currencies.forEach( currency -> {
+                    currencyList.forEach(currency -> {
                         // find the relevant currency if available
                         BigDecimal conversionValue = dto.getRatio().get(currency.getCurrency());
                         if(conversionValue == null) { conversionValue = BigDecimal.ZERO; }
@@ -83,10 +82,9 @@ public class CurrencyServicesImpl implements CurrencyServices {
                         currency.setUpdatedon(LocalDateTime.now());
                     });
 
-                    return currencies; // Mono returns List<Currencies>
+                    return currencyList;
                 }
         );
-
     }
 
     // return all currencies
