@@ -29,8 +29,8 @@
     <properties>
         <java.version>25</java.version>
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>
-        <sonar.organization>absolutelyrelative_CoinPurse</sonar.organization>
-        <sonar.projectKey>absolutelyrelative</sonar.projectKey>
+        <sonar.organization>absolutelyrelative</sonar.organization>
+        <sonar.projectKey>absolutelyrelative_CoinPurse</sonar.projectKey>
     </properties>
     <dependencies>
         <dependency>
